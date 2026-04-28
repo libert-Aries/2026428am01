@@ -43,6 +43,10 @@
               <span>空房查询</span>
             </el-menu-item>
           </el-sub-menu>
+          <el-menu-item index="/reservation/list">
+            <el-icon><Calendar /></el-icon>
+            <span>预约管理</span>
+          </el-menu-item>
         </el-menu>
       </el-aside>
       <el-main class="app-main">
@@ -55,7 +59,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { HomeFilled, OfficeBuilding, UserFilled } from '@element-plus/icons-vue'
+import { HomeFilled, OfficeBuilding, UserFilled, Calendar } from '@element-plus/icons-vue'
 
 const route = useRoute()
 

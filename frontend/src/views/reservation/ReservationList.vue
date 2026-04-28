@@ -1,0 +1,498 @@
+<template>
+  <div class="reservation-list-container">
+    <el-card class="filter-card">
+      <el-form :inline="true" :model="queryParams">
+        <el-form-item label="客户姓名">
+          <el-input
+            v-model="queryParams.customerName"
+            placeholder="请输入客户姓名"
+            clearable
+            @keyup.enter="handleSearch"
+          />
+        </el-form-item>
+        <el-form-item label="客户电话">
+          <el-input
+            v-model="queryParams.customerPhone"
+            placeholder="请输入客户电话"
+            clearable
+            @keyup.enter="handleSearch"
+          />
+        </el-form-item>
+        <el-form-item label="状态">
+          <el-select v-model="queryParams.status" placeholder="请选择状态" clearable>
+            <el-option label="已预约" value="已预约" />
+            <el-option label="已取消" value="已取消" />
+          </el-select>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" @click="handleSearch">
+            <el-icon><Search /></el-icon>
+            查询
+          </el-button>
+          <el-button @click="handleReset">
+            <el-icon><Refresh /></el-icon>
+            重置
+          </el-button>
+        </el-form-item>
+      </el-form>
+    </el-card>
+
+    <el-card class="table-card">
+      <template #header>
+        <div class="card-header">
+          <span>预约列表</span>
+          <el-button type="primary" @click="handleAdd">
+            <el-icon><Plus /></el-icon>
+            新增预约
+          </el-button>
+        </div>
+      </template>
+
+      <el-table
+        v-loading="loading"
+        :data="reservationList"
+        border
+        stripe
+        style="width: 100%"
+      >
+        <el-table-column prop="id" label="ID" width="70" align="center" />
+        <el-table-column prop="reservationNo" label="预约编号" width="180" align="center" />
+        <el-table-column prop="roomNumber" label="房间号" width="100" align="center" />
+        <el-table-column prop="roomType" label="房间类型" width="100" align="center" />
+        <el-table-column prop="customerName" label="客户姓名" width="100" align="center" />
+        <el-table-column prop="customerPhone" label="客户电话" width="120" align="center" />
+        <el-table-column prop="checkInDate" label="入住日期" width="120" align="center" />
+        <el-table-column prop="checkOutDate" label="退房日期" width="120" align="center" />
+        <el-table-column prop="deposit" label="押金(元)" width="100" align="center">
+          <template #default="scope">
+            <span style="color: #f56c6c; font-weight: 500;">
+              ¥{{ scope.row.deposit?.toFixed(2) }}
+            </span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="status" label="状态" width="100" align="center">
+          <template #default="scope">
+            <el-tag :type="getStatusTagType(scope.row.status)">
+              {{ scope.row.status }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="createTime" label="创建时间" width="170" align="center" />
+        <el-table-column label="操作" width="200" align="center" fixed="right">
+          <template #default="scope">
+            <el-button
+              v-if="scope.row.status === '已预约'"
+              type="primary"
+              link
+              @click="handleEdit(scope.row)"
+            >
+              <el-icon><Edit /></el-icon>
+              编辑
+            </el-button>
+            <el-button
+              v-if="scope.row.status === '已预约'"
+              type="warning"
+              link
+              @click="handleCancel(scope.row)"
+            >
+              <el-icon><Close /></el-icon>
+              取消
+            </el-button>
+            <el-button type="primary" link @click="handleView(scope.row)">
+              <el-icon><View /></el-icon>
+              详情
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <el-pagination
+        v-model:current-page="queryParams.pageNum"
+        v-model:page-size="queryParams.pageSize"
+        :page-sizes="[10, 20, 50, 100]"
+        :total="total"
+        layout="total, sizes, prev, pager, next, jumper"
+        @size-change="getReservationList"
+        @current-change="getReservationList"
+        style="margin-top: 20px; justify-content: flex-end; display: flex;"
+      />
+    </el-card>
+
+    <el-dialog
+      v-model="dialogVisible"
+      :title="dialogTitle"
+      width="600px"
+      :close-on-click-modal="false"
+    >
+      <el-form
+        ref="formRef"
+        :model="form"
+        :rules="rules"
+        label-width="100px"
+      >
+        <el-form-item label="选择房间" prop="roomId">
+          <el-select
+            v-model="form.roomId"
+            placeholder="请选择房间"
+            style="width: 100%"
+            @change="handleRoomChange"
+          >
+            <el-option
+              v-for="room in availableRooms"
+              :key="room.id"
+              :label="`${room.roomNumber} - ${room.roomType} - ¥${room.price}/天`"
+              :value="room.id"
+            />
+          </el-select>
+          <div v-if="form.roomId" class="room-info-tip">
+            <el-text size="small" type="info">
+              房间价格: ¥{{ selectedRoom?.price?.toFixed(2) }}/天，楼层: {{ selectedRoom?.floor }}楼
+            </el-text>
+          </div>
+        </el-form-item>
+        <el-form-item label="客户姓名" prop="customerName">
+          <el-input v-model="form.customerName" placeholder="请输入客户姓名" />
+        </el-form-item>
+        <el-form-item label="客户电话" prop="customerPhone">
+          <el-input v-model="form.customerPhone" placeholder="请输入客户电话" maxlength="11" />
+        </el-form-item>
+        <el-form-item label="入住日期" prop="checkInDate">
+          <el-date-picker
+            v-model="form.checkInDate"
+            type="date"
+            placeholder="选择入住日期"
+            :disabled-date="disabledCheckInDate"
+            value-format="YYYY-MM-DD"
+            style="width: 100%"
+          />
+        </el-form-item>
+        <el-form-item label="退房日期" prop="checkOutDate">
+          <el-date-picker
+            v-model="form.checkOutDate"
+            type="date"
+            placeholder="选择退房日期"
+            :disabled-date="disabledCheckOutDate"
+            value-format="YYYY-MM-DD"
+            style="width: 100%"
+          />
+        </el-form-item>
+        <el-form-item label="押金" prop="deposit">
+          <el-input-number
+            v-model="form.deposit"
+            :min="0"
+            :precision="2"
+            :step="50"
+            placeholder="请输入押金"
+            style="width: 100%"
+          />
+          <div class="deposit-tip">
+            <el-text size="small" type="info">
+              建议收取房费的1-2倍作为押金
+            </el-text>
+          </div>
+        </el-form-item>
+        <el-form-item label="备注" prop="remark">
+          <el-input
+            v-model="form.remark"
+            type="textarea"
+            :rows="3"
+            placeholder="请输入备注"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="dialogVisible = false">取消</el-button>
+          <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
+            确定
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
+
+    <el-dialog v-model="detailVisible" title="预约详情" width="600px">
+      <el-descriptions :column="2" border>
+        <el-descriptions-item label="预约编号">{{ currentReservation.reservationNo }}</el-descriptions-item>
+        <el-descriptions-item label="状态">
+          <el-tag :type="getStatusTagType(currentReservation.status)">
+            {{ currentReservation.status }}
+          </el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item label="房间号">{{ currentReservation.roomNumber }}</el-descriptions-item>
+        <el-descriptions-item label="房间类型">{{ currentReservation.roomType }}</el-descriptions-item>
+        <el-descriptions-item label="客户姓名">{{ currentReservation.customerName }}</el-descriptions-item>
+        <el-descriptions-item label="客户电话">{{ currentReservation.customerPhone }}</el-descriptions-item>
+        <el-descriptions-item label="入住日期">{{ currentReservation.checkInDate }}</el-descriptions-item>
+        <el-descriptions-item label="退房日期">{{ currentReservation.checkOutDate }}</el-descriptions-item>
+        <el-descriptions-item label="押金">
+          <span style="color: #f56c6c; font-weight: 500;">
+            ¥{{ currentReservation.deposit?.toFixed(2) }}
+          </span>
+        </el-descriptions-item>
+        <el-descriptions-item label="创建时间">{{ currentReservation.createTime }}</el-descriptions-item>
+        <el-descriptions-item label="备注" :span="2">
+          {{ currentReservation.remark || '暂无备注' }}
+        </el-descriptions-item>
+      </el-descriptions>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, computed, onMounted, watch } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import {
+  Search,
+  Refresh,
+  Plus,
+  Edit,
+  Close,
+  View
+} from '@element-plus/icons-vue'
+import {
+  getReservationPage,
+  addReservation,
+  updateReservation,
+  cancelReservation
+} from '@/api/reservation'
+import { getAvailableRooms } from '@/api/room'
+
+const loading = ref(false)
+const submitLoading = ref(false)
+const dialogVisible = ref(false)
+const detailVisible = ref(false)
+const isEdit = ref(false)
+const formRef = ref(null)
+const availableRooms = ref([])
+
+const reservationList = ref([])
+const total = ref(0)
+
+const queryParams = reactive({
+  pageNum: 1,
+  pageSize: 10,
+  customerName: '',
+  customerPhone: '',
+  status: ''
+})
+
+const defaultForm = {
+  id: null,
+  roomId: null,
+  customerName: '',
+  customerPhone: '',
+  checkInDate: '',
+  checkOutDate: '',
+  deposit: null,
+  remark: ''
+}
+
+const form = reactive({ ...defaultForm })
+
+const currentReservation = reactive({
+  id: null,
+  reservationNo: '',
+  roomId: null,
+  roomNumber: '',
+  roomType: '',
+  customerName: '',
+  customerPhone: '',
+  checkInDate: '',
+  checkOutDate: '',
+  deposit: null,
+  status: '',
+  remark: '',
+  createTime: ''
+})
+
+const rules = {
+  roomId: [
+    { required: true, message: '请选择房间', trigger: 'change' }
+  ],
+  customerName: [
+    { required: true, message: '请输入客户姓名', trigger: 'blur' }
+  ],
+  customerPhone: [
+    { required: true, message: '请输入客户电话', trigger: 'blur' },
+    { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }
+  ],
+  checkInDate: [
+    { required: true, message: '请选择入住日期', trigger: 'change' }
+  ],
+  checkOutDate: [
+    { required: true, message: '请选择退房日期', trigger: 'change' }
+  ],
+  deposit: [
+    { required: true, message: '请输入押金', trigger: 'blur' },
+    { type: 'number', min: 0, message: '押金必须大于等于0', trigger: 'blur' }
+  ]
+}
+
+const dialogTitle = computed(() => isEdit.value ? '编辑预约' : '新增预约')
+
+const selectedRoom = computed(() => {
+  return availableRooms.value.find(r => r.id === form.roomId)
+})
+
+const getStatusTagType = (status) => {
+  const typeMap = {
+    '已预约': 'success',
+    '已取消': 'danger'
+  }
+  return typeMap[status] || 'info'
+}
+
+const disabledCheckInDate = (time) => {
+  return time.getTime() < Date.now() - 8.64e7
+}
+
+const disabledCheckOutDate = (time) => {
+  if (!form.checkInDate) {
+    return time.getTime() < Date.now() - 8.64e7
+  }
+  const checkInTime = new Date(form.checkInDate).getTime()
+  return time.getTime() <= checkInTime
+}
+
+const getReservationList = async () => {
+  loading.value = true
+  try {
+    const res = await getReservationPage(queryParams)
+    reservationList.value = res.data?.records || []
+    total.value = res.data?.total || 0
+  } catch (error) {
+    console.error('获取预约列表失败:', error)
+  } finally {
+    loading.value = false
+  }
+}
+
+const loadAvailableRooms = async () => {
+  try {
+    const res = await getAvailableRooms()
+    availableRooms.value = res.data || []
+  } catch (error) {
+    console.error('获取可用房间失败:', error)
+  }
+}
+
+const handleSearch = () => {
+  queryParams.pageNum = 1
+  getReservationList()
+}
+
+const handleReset = () => {
+  queryParams.customerName = ''
+  queryParams.customerPhone = ''
+  queryParams.status = ''
+  handleSearch()
+}
+
+const resetForm = () => {
+  Object.assign(form, defaultForm)
+}
+
+const handleRoomChange = (roomId) => {
+  const room = availableRooms.value.find(r => r.id === roomId)
+  if (room && !form.deposit) {
+    form.deposit = room.price
+  }
+}
+
+const handleAdd = () => {
+  isEdit.value = false
+  resetForm()
+  loadAvailableRooms()
+  dialogVisible.value = true
+}
+
+const handleEdit = (row) => {
+  isEdit.value = true
+  resetForm()
+  loadAvailableRooms()
+  Object.assign(form, {
+    id: row.id,
+    roomId: row.roomId,
+    customerName: row.customerName,
+    customerPhone: row.customerPhone,
+    checkInDate: row.checkInDate,
+    checkOutDate: row.checkOutDate,
+    deposit: row.deposit,
+    remark: row.remark
+  })
+  dialogVisible.value = true
+}
+
+const handleView = (row) => {
+  Object.assign(currentReservation, row)
+  detailVisible.value = true
+}
+
+const handleCancel = (row) => {
+  ElMessageBox.confirm(`确定要取消预约编号为 ${row.reservationNo} 的预约吗？`, '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(async () => {
+    try {
+      await cancelReservation(row.id)
+      ElMessage.success('取消成功')
+      getReservationList()
+    } catch (error) {
+      console.error('取消失败:', error)
+    }
+  }).catch(() => {})
+}
+
+const handleSubmit = async () => {
+  if (!formRef.value) return
+
+  await formRef.value.validate(async (valid) => {
+    if (valid) {
+      submitLoading.value = true
+      try {
+        if (isEdit.value) {
+          await updateReservation(form)
+          ElMessage.success('更新成功')
+        } else {
+          await addReservation(form)
+          ElMessage.success('预约成功')
+        }
+        dialogVisible.value = false
+        getReservationList()
+      } catch (error) {
+        console.error('提交失败:', error)
+      } finally {
+        submitLoading.value = false
+      }
+    }
+  })
+}
+
+onMounted(() => {
+  getReservationList()
+})
+</script>
+
+<style lang="scss" scoped>
+.reservation-list-container {
+  .filter-card,
+  .table-card {
+    margin-bottom: 20px;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .room-info-tip {
+    margin-top: 8px;
+  }
+
+  .deposit-tip {
+    margin-top: 8px;
+  }
+}
+</style>
