@@ -170,7 +170,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Search,
   Refresh,
@@ -184,7 +184,7 @@ const loading = ref(false)
 const submitLoading = ref(false)
 const dialogVisible = ref(false)
 const isEdit = ref(false)
-const formRef = ref<FormInstance>()
+const formRef = ref(null)
 
 const roomList = ref([])
 const total = ref(0)
@@ -209,7 +209,7 @@ const defaultForm = {
 
 const form = reactive({ ...defaultForm })
 
-const rules: FormRules = {
+const rules = {
   roomNumber: [
     { required: true, message: '请输入房间号', trigger: 'blur' }
   ],
