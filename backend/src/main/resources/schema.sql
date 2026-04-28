@@ -1,0 +1,26 @@
+CREATE DATABASE IF NOT EXISTS hotel_db DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+USE hotel_db;
+
+CREATE TABLE IF NOT EXISTS room (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+    room_number VARCHAR(20) NOT NULL COMMENT '房间号',
+    room_type VARCHAR(50) NOT NULL COMMENT '房间类型',
+    price DECIMAL(10, 2) NOT NULL COMMENT '价格',
+    floor INT NOT NULL COMMENT '楼层',
+    status VARCHAR(20) DEFAULT '空闲' COMMENT '状态',
+    description VARCHAR(500) COMMENT '描述',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    deleted TINYINT DEFAULT 0 COMMENT '逻辑删除标志',
+    UNIQUE KEY uk_room_number (room_number),
+    KEY idx_room_type (room_type),
+    KEY idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='房间表';
+
+INSERT INTO room (room_number, room_type, price, floor, status, description) VALUES
+('101', '标准间', 198.00, 1, '空闲', '标准间，双床，免费WiFi，独立卫浴'),
+('102', '标准间', 198.00, 1, '已入住', '标准间，双床，免费WiFi，独立卫浴'),
+('201', '大床房', 298.00, 2, '空闲', '大床房，1.8米大床，免费WiFi，独立卫浴，迷你吧'),
+('202', '大床房', 298.00, 2, '空闲', '大床房，1.8米大床，免费WiFi，独立卫浴，迷你吧'),
+('301', '套房', 498.00, 3, '空闲', '豪华套房，客厅+卧室，免费WiFi，独立卫浴，迷你吧，浴缸');
