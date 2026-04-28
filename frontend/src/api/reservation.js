@@ -60,3 +60,34 @@ export function checkRoomAvailable(params) {
     params
   })
 }
+
+export function changeRoom(data) {
+  return request({
+    url: '/reservation/change-room',
+    method: 'post',
+    data
+  })
+}
+
+export function exchangeRoom(data) {
+  return request({
+    url: '/reservation/exchange-room',
+    method: 'post',
+    data
+  })
+}
+
+export function updateCustomerInfo(data) {
+  return request({
+    url: '/reservation/update-customer-info',
+    method: 'post',
+    data
+  })
+}
+
+export function getExchangeableReservations(reservationId) {
+  return request({
+    url: `/reservation/exchangeable/${reservationId}`,
+    method: 'get'
+  })
+}

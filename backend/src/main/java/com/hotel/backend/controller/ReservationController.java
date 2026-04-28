@@ -2,7 +2,10 @@ package com.hotel.backend.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.hotel.backend.common.Result;
+import com.hotel.backend.dto.CustomerInfoUpdateDTO;
 import com.hotel.backend.dto.ReservationDTO;
+import com.hotel.backend.dto.RoomChangeDTO;
+import com.hotel.backend.dto.RoomExchangeDTO;
 import com.hotel.backend.entity.Reservation;
 import com.hotel.backend.service.ReservationService;
 import lombok.extern.slf4j.Slf4j;
@@ -122,6 +125,63 @@ public class ReservationController {
         boolean available = reservationService.checkRoomAvailable(roomId, checkInDate, 
                 checkOutDate, excludeReservationId);
         return Result.success(available);
+    }
+
+    @PostMapping("/change-room")
+    public Result<Boolean> changeRoom(@RequestBody @Validated RoomChangeDTO roomChangeDTO) {
+        log.info("更换房间，roomChangeDTO={}", roomChangeDTO);
+        try {
+            boolean result = reservationService.changeRoom(roomChangeDTO);
+            if (result) {
+                return Result.success("更换成功", true);
+            }
+            return Result.error("更换失败");
+        } catch (RuntimeException e) {
+            log.error("更换房间失败: {}", e.getMessage());
+            return Result.error(e.getMessage());
+        }
+    }
+
+    @PostMapping("/exchange-room")
+    public Result<Boolean> exchangeRoom(@RequestBody @Validated RoomExchangeDTO roomExchangeDTO) {
+        log.info("交换房间，roomExchangeDTO={}", roomExchangeDTO);
+        try {
+            boolean result = reservationService.exchangeRoom(roomExchangeDTO);
+            if (result) {
+                return Result.success("交换成功", true);
+            }
+            return Result.error("交换失败");
+        } catch (RuntimeException e) {
+            log.error("交换房间失败: {}", e.getMessage());
+            return Result.error(e.getMessage());
+        }
+    }
+
+    @PostMapping("/update-customer-info")
+    public Result<Boolean> updateCustomerInfo(@RequestBody @Validated CustomerInfoUpdateDTO updateDTO) {
+        log.info("修改入住人员信息，updateDTO={}", updateDTO);
+        try {
+            boolean result = reservationService.updateCustomerInfo(updateDTO);
+            if (result) {
+                return Result.success("修改成功", true);
+            }
+            return Result.error("修改失败");
+        } catch (RuntimeException e) {
+            log.error("修改入住人员信息失败: {}", e.getMessage());
+            return Result.error(e.getMessage());
+        }
+    }
+
+    @GetMapping("/exchangeable/{reservationId}")
+    public Result<List<Reservation>> getExchangeableReservations(@PathVariable Long reservationId) {
+        log.info("获取可交换的预约列表，reservationId={}", reservationId);
+        try {
+            List<Reservation> reservations = reservationService.getExchangeableReservations(reservationId);
+            return Result.success(reservations);
+        } catch (RuntimeException e) {
+            log.error("获取可交换预约列表失败: {}", e.getMessage());
+            return Result.error(e.getMessage());
+        }
     }
 
 }

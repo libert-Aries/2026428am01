@@ -2,7 +2,10 @@ package com.hotel.backend.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.hotel.backend.dto.CustomerInfoUpdateDTO;
 import com.hotel.backend.dto.ReservationDTO;
+import com.hotel.backend.dto.RoomChangeDTO;
+import com.hotel.backend.dto.RoomExchangeDTO;
 import com.hotel.backend.entity.Reservation;
 
 import java.util.List;
@@ -26,5 +29,13 @@ public interface ReservationService extends IService<Reservation> {
 
     boolean checkRoomAvailable(Long roomId, java.time.LocalDate checkInDate, 
             java.time.LocalDate checkOutDate, Long excludeReservationId);
+
+    boolean changeRoom(RoomChangeDTO roomChangeDTO);
+
+    boolean exchangeRoom(RoomExchangeDTO roomExchangeDTO);
+
+    boolean updateCustomerInfo(CustomerInfoUpdateDTO updateDTO);
+
+    List<Reservation> getExchangeableReservations(Long reservationId);
 
 }

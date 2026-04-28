@@ -78,7 +78,7 @@
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="创建时间" width="170" align="center" />
-        <el-table-column label="操作" width="200" align="center" fixed="right">
+        <el-table-column label="操作" width="320" align="center" fixed="right">
           <template #default="scope">
             <el-button
               v-if="scope.row.status === '已预约'"
@@ -89,11 +89,42 @@
               <el-icon><Edit /></el-icon>
               编辑
             </el-button>
-            <el-button
+            <el-dropdown
               v-if="scope.row.status === '已预约'"
+              trigger="click"
+              @command="(cmd) => handleCommand(cmd, scope.row)"
+            >
+              <el-button type="warning" link>
+                更多操作
+                <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+              </el-button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item command="changeRoom">
+                    <el-icon><House /></el-icon>
+                    更换房间
+                  </el-dropdown-item>
+                  <el-dropdown-item command="exchangeRoom">
+                    <el-icon><ArrowLeftRight /></el-icon>
+                    房间交换
+                  </el-dropdown-item>
+                  <el-dropdown-item command="updateInfo">
+                    <el-icon><EditPen /></el-icon>
+                    修改信息
+                  </el-dropdown-item>
+                  <el-dropdown-item command="cancel" divided>
+                    <el-icon><Close /></el-icon>
+                    取消预约
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+            <el-button
+              v-if="scope.row.status !== '已预约'"
               type="warning"
               link
               @click="handleCancel(scope.row)"
+              disabled
             >
               <el-icon><Close /></el-icon>
               取消
@@ -210,6 +241,177 @@
       </template>
     </el-dialog>
 
+    <el-dialog
+      v-model="changeRoomVisible"
+      title="更换房间"
+      width="500px"
+      :close-on-click-modal="false"
+    >
+      <el-form
+        ref="changeRoomRef"
+        :model="changeRoomForm"
+        :rules="changeRoomRules"
+        label-width="100px"
+      >
+        <el-form-item label="当前房间">
+          <el-input :value="`${currentReservation.roomNumber} - ${currentReservation.roomType}`" disabled />
+        </el-form-item>
+        <el-form-item label="选择房间" prop="newRoomId">
+          <el-select
+            v-model="changeRoomForm.newRoomId"
+            placeholder="请选择新房间"
+            style="width: 100%"
+          >
+            <el-option
+              v-for="room in availableRooms"
+              :key="room.id"
+              :label="`${room.roomNumber} - ${room.roomType} - ¥${room.price}/天`"
+              :value="room.id"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="新押金" prop="newDeposit">
+          <el-input-number
+            v-model="changeRoomForm.newDeposit"
+            :min="0"
+            :precision="2"
+            :step="50"
+            placeholder="请输入新押金"
+            style="width: 100%"
+          />
+          <div class="deposit-tip">
+            <el-text size="small" type="info">
+              当前押金: ¥{{ currentReservation.deposit?.toFixed(2) }}
+            </el-text>
+          </div>
+        </el-form-item>
+        <el-form-item label="更换原因" prop="reason">
+          <el-input
+            v-model="changeRoomForm.reason"
+            type="textarea"
+            :rows="3"
+            placeholder="请输入更换原因"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="changeRoomVisible = false">取消</el-button>
+          <el-button type="primary" :loading="changeRoomLoading" @click="handleChangeRoom">
+            确定更换
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
+
+    <el-dialog
+      v-model="exchangeRoomVisible"
+      title="房间交换"
+      width="550px"
+      :close-on-click-modal="false"
+    >
+      <el-descriptions :column="2" border size="small" style="margin-bottom: 20px;">
+        <el-descriptions-item label="当前预约">
+          <el-tag type="primary">{{ currentReservation.roomNumber }}</el-tag>
+          - {{ currentReservation.customerName }}({{ currentReservation.customerPhone }})
+        </el-descriptions-item>
+        <el-descriptions-item label="入住日期">
+          {{ currentReservation.checkInDate }} 至 {{ currentReservation.checkOutDate }}
+        </el-descriptions-item>
+      </el-descriptions>
+      <el-form
+        ref="exchangeRoomRef"
+        :model="exchangeRoomForm"
+        :rules="exchangeRoomRules"
+        label-width="120px"
+      >
+        <el-form-item label="选择交换预约" prop="reservationIdB">
+          <el-select
+            v-model="exchangeRoomForm.reservationIdB"
+            placeholder="请选择要交换的预约"
+            style="width: 100%"
+          >
+            <el-option
+              v-for="item in exchangeableReservations"
+              :key="item.id"
+              :label="`${item.roomNumber} - ${item.customerName}(${item.customerPhone}) - ${item.checkInDate}~${item.checkOutDate}`"
+              :value="item.id"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="交换原因" prop="reason">
+          <el-input
+            v-model="exchangeRoomForm.reason"
+            type="textarea"
+            :rows="3"
+            placeholder="请输入交换原因"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="exchangeRoomVisible = false">取消</el-button>
+          <el-button type="primary" :loading="exchangeRoomLoading" @click="handleExchangeRoom">
+            确定交换
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
+
+    <el-dialog
+      v-model="updateInfoVisible"
+      title="修改入住人员信息"
+      width="500px"
+      :close-on-click-modal="false"
+    >
+      <el-descriptions :column="2" border size="small" style="margin-bottom: 20px;">
+        <el-descriptions-item label="原姓名">{{ currentReservation.customerName }}</el-descriptions-item>
+        <el-descriptions-item label="原电话">{{ currentReservation.customerPhone }}</el-descriptions-item>
+        <el-descriptions-item label="原押金">¥{{ currentReservation.deposit?.toFixed(2) }}</el-descriptions-item>
+        <el-descriptions-item label="房间">{{ currentReservation.roomNumber }}</el-descriptions-item>
+      </el-descriptions>
+      <el-form
+        ref="updateInfoRef"
+        :model="updateInfoForm"
+        :rules="updateInfoRules"
+        label-width="100px"
+      >
+        <el-form-item label="新姓名" prop="newCustomerName">
+          <el-input v-model="updateInfoForm.newCustomerName" placeholder="不修改请留空" />
+        </el-form-item>
+        <el-form-item label="新电话" prop="newCustomerPhone">
+          <el-input v-model="updateInfoForm.newCustomerPhone" placeholder="不修改请留空" maxlength="11" />
+        </el-form-item>
+        <el-form-item label="新押金" prop="newDeposit">
+          <el-input-number
+            v-model="updateInfoForm.newDeposit"
+            :min="0"
+            :precision="2"
+            :step="50"
+            placeholder="不修改请留空"
+            style="width: 100%"
+            :controls="false"
+          />
+        </el-form-item>
+        <el-form-item label="修改原因" prop="reason">
+          <el-input
+            v-model="updateInfoForm.reason"
+            type="textarea"
+            :rows="3"
+            placeholder="请输入修改原因"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="updateInfoVisible = false">取消</el-button>
+          <el-button type="primary" :loading="updateInfoLoading" @click="handleUpdateInfo">
+            确定修改
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
+
     <el-dialog v-model="detailVisible" title="预约详情" width="600px">
       <el-descriptions :column="2" border>
         <el-descriptions-item label="预约编号">{{ currentReservation.reservationNo }}</el-descriptions-item>
@@ -239,7 +441,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, watch } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Search,
@@ -247,13 +449,21 @@ import {
   Plus,
   Edit,
   Close,
-  View
+  View,
+  ArrowDown,
+  House,
+  ArrowLeftRight,
+  EditPen
 } from '@element-plus/icons-vue'
 import {
   getReservationPage,
   addReservation,
   updateReservation,
-  cancelReservation
+  cancelReservation,
+  changeRoom,
+  exchangeRoom,
+  updateCustomerInfo,
+  getExchangeableReservations
 } from '@/api/reservation'
 import { getAvailableRooms } from '@/api/room'
 
@@ -261,9 +471,19 @@ const loading = ref(false)
 const submitLoading = ref(false)
 const dialogVisible = ref(false)
 const detailVisible = ref(false)
+const changeRoomVisible = ref(false)
+const exchangeRoomVisible = ref(false)
+const updateInfoVisible = ref(false)
+const changeRoomLoading = ref(false)
+const exchangeRoomLoading = ref(false)
+const updateInfoLoading = ref(false)
 const isEdit = ref(false)
 const formRef = ref(null)
+const changeRoomRef = ref(null)
+const exchangeRoomRef = ref(null)
+const updateInfoRef = ref(null)
 const availableRooms = ref([])
+const exchangeableReservations = ref([])
 
 const reservationList = ref([])
 const total = ref(0)
@@ -305,6 +525,27 @@ const currentReservation = reactive({
   createTime: ''
 })
 
+const changeRoomForm = reactive({
+  reservationId: null,
+  newRoomId: null,
+  newDeposit: null,
+  reason: ''
+})
+
+const exchangeRoomForm = reactive({
+  reservationIdA: null,
+  reservationIdB: null,
+  reason: ''
+})
+
+const updateInfoForm = reactive({
+  reservationId: null,
+  newCustomerName: '',
+  newCustomerPhone: '',
+  newDeposit: null,
+  reason: ''
+})
+
 const rules = {
   roomId: [
     { required: true, message: '请选择房间', trigger: 'change' }
@@ -325,6 +566,30 @@ const rules = {
   deposit: [
     { required: true, message: '请输入押金', trigger: 'blur' },
     { type: 'number', min: 0, message: '押金必须大于等于0', trigger: 'blur' }
+  ]
+}
+
+const changeRoomRules = {
+  newRoomId: [
+    { required: true, message: '请选择新房间', trigger: 'change' }
+  ],
+  reason: [
+    { required: true, message: '请输入更换原因', trigger: 'blur' }
+  ]
+}
+
+const exchangeRoomRules = {
+  reservationIdB: [
+    { required: true, message: '请选择要交换的预约', trigger: 'change' }
+  ],
+  reason: [
+    { required: true, message: '请输入交换原因', trigger: 'blur' }
+  ]
+}
+
+const updateInfoRules = {
+  reason: [
+    { required: true, message: '请输入修改原因', trigger: 'blur' }
   ]
 }
 
@@ -376,6 +641,15 @@ const loadAvailableRooms = async () => {
   }
 }
 
+const loadExchangeableReservations = async (reservationId) => {
+  try {
+    const res = await getExchangeableReservations(reservationId)
+    exchangeableReservations.value = res.data || []
+  } catch (error) {
+    console.error('获取可交换预约失败:', error)
+  }
+}
+
 const handleSearch = () => {
   queryParams.pageNum = 1
   getReservationList()
@@ -390,6 +664,27 @@ const handleReset = () => {
 
 const resetForm = () => {
   Object.assign(form, defaultForm)
+}
+
+const resetChangeRoomForm = () => {
+  changeRoomForm.reservationId = null
+  changeRoomForm.newRoomId = null
+  changeRoomForm.newDeposit = null
+  changeRoomForm.reason = ''
+}
+
+const resetExchangeRoomForm = () => {
+  exchangeRoomForm.reservationIdA = null
+  exchangeRoomForm.reservationIdB = null
+  exchangeRoomForm.reason = ''
+}
+
+const resetUpdateInfoForm = () => {
+  updateInfoForm.reservationId = null
+  updateInfoForm.newCustomerName = ''
+  updateInfoForm.newCustomerPhone = ''
+  updateInfoForm.newDeposit = null
+  updateInfoForm.reason = ''
 }
 
 const handleRoomChange = (roomId) => {
@@ -442,6 +737,113 @@ const handleCancel = (row) => {
       console.error('取消失败:', error)
     }
   }).catch(() => {})
+}
+
+const handleCommand = (command, row) => {
+  Object.assign(currentReservation, row)
+  
+  switch (command) {
+    case 'changeRoom':
+      openChangeRoomDialog(row)
+      break
+    case 'exchangeRoom':
+      openExchangeRoomDialog(row)
+      break
+    case 'updateInfo':
+      openUpdateInfoDialog(row)
+      break
+    case 'cancel':
+      handleCancel(row)
+      break
+  }
+}
+
+const openChangeRoomDialog = (row) => {
+  resetChangeRoomForm()
+  changeRoomForm.reservationId = row.id
+  changeRoomForm.newDeposit = row.deposit
+  loadAvailableRooms()
+  changeRoomVisible.value = true
+}
+
+const openExchangeRoomDialog = async (row) => {
+  resetExchangeRoomForm()
+  exchangeRoomForm.reservationIdA = row.id
+  await loadExchangeableReservations(row.id)
+  exchangeRoomVisible.value = true
+}
+
+const openUpdateInfoDialog = (row) => {
+  resetUpdateInfoForm()
+  updateInfoForm.reservationId = row.id
+  updateInfoVisible.value = true
+}
+
+const handleChangeRoom = async () => {
+  if (!changeRoomRef.value) return
+  
+  await changeRoomRef.value.validate(async (valid) => {
+    if (valid) {
+      changeRoomLoading.value = true
+      try {
+        await changeRoom(changeRoomForm)
+        ElMessage.success('更换成功')
+        changeRoomVisible.value = false
+        getReservationList()
+      } catch (error) {
+        console.error('更换房间失败:', error)
+      } finally {
+        changeRoomLoading.value = false
+      }
+    }
+  })
+}
+
+const handleExchangeRoom = async () => {
+  if (!exchangeRoomRef.value) return
+  
+  await exchangeRoomRef.value.validate(async (valid) => {
+    if (valid) {
+      exchangeRoomLoading.value = true
+      try {
+        await exchangeRoom(exchangeRoomForm)
+        ElMessage.success('交换成功')
+        exchangeRoomVisible.value = false
+        getReservationList()
+      } catch (error) {
+        console.error('交换房间失败:', error)
+      } finally {
+        exchangeRoomLoading.value = false
+      }
+    }
+  })
+}
+
+const handleUpdateInfo = async () => {
+  if (!updateInfoRef.value) return
+  
+  await updateInfoRef.value.validate(async (valid) => {
+    if (valid) {
+      const hasChange = updateInfoForm.newCustomerName || updateInfoForm.newCustomerPhone || 
+                        updateInfoForm.newDeposit !== null
+      if (!hasChange) {
+        ElMessage.warning('请至少修改一项信息')
+        return
+      }
+      
+      updateInfoLoading.value = true
+      try {
+        await updateCustomerInfo(updateInfoForm)
+        ElMessage.success('修改成功')
+        updateInfoVisible.value = false
+        getReservationList()
+      } catch (error) {
+        console.error('修改信息失败:', error)
+      } finally {
+        updateInfoLoading.value = false
+      }
+    }
+  })
 }
 
 const handleSubmit = async () => {
