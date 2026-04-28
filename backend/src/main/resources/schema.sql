@@ -45,3 +45,31 @@ CREATE TABLE IF NOT EXISTS reservation (
     KEY idx_status (status),
     KEY idx_check_in_date (check_in_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='预约表';
+
+CREATE TABLE IF NOT EXISTS change_record (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+    record_no VARCHAR(32) NOT NULL COMMENT '记录编号',
+    change_type VARCHAR(20) NOT NULL COMMENT '变更类型',
+    src_reservation_id BIGINT COMMENT '源预约ID',
+    src_room_id BIGINT COMMENT '源房间ID',
+    src_customer_name VARCHAR(50) COMMENT '源客户姓名',
+    src_customer_phone VARCHAR(20) COMMENT '源客户电话',
+    target_reservation_id BIGINT COMMENT '目标预约ID',
+    target_room_id BIGINT COMMENT '目标房间ID',
+    target_customer_name VARCHAR(50) COMMENT '目标客户姓名',
+    target_customer_phone VARCHAR(20) COMMENT '目标客户电话',
+    old_customer_name VARCHAR(50) COMMENT '原客户姓名',
+    old_customer_phone VARCHAR(20) COMMENT '原客户电话',
+    new_customer_name VARCHAR(50) COMMENT '新客户姓名',
+    new_customer_phone VARCHAR(20) COMMENT '新客户电话',
+    old_deposit DECIMAL(10, 2) COMMENT '原押金',
+    new_deposit DECIMAL(10, 2) COMMENT '新押金',
+    reason VARCHAR(500) NOT NULL COMMENT '变更原因',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    operator_id BIGINT COMMENT '操作人ID',
+    operator_name VARCHAR(50) COMMENT '操作人姓名',
+    UNIQUE KEY uk_record_no (record_no),
+    KEY idx_change_type (change_type),
+    KEY idx_src_reservation_id (src_reservation_id),
+    KEY idx_create_time (create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='变更记录表';
