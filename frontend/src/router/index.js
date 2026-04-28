@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import Home from '@/views/Home.vue'
 import RoomList from '@/views/room/RoomList.vue'
 import AvailableRooms from '@/views/room/AvailableRooms.vue'
+import ReservationList from '@/views/reservation/ReservationList.vue'
 
 const routes = [
   {
@@ -21,6 +22,12 @@ const routes = [
     name: 'AvailableRooms',
     component: AvailableRooms,
     meta: { title: '空房查询' }
+  },
+  {
+    path: '/reservation/list',
+    name: 'ReservationList',
+    component: ReservationList,
+    meta: { title: '预约管理' }
   }
 ]
 
