@@ -3,20 +3,10 @@
     <el-card class="filter-card">
       <el-form :inline="true" :model="queryParams">
         <el-form-item label="客户姓名">
-          <el-input
-            v-model="queryParams.customerName"
-            placeholder="请输入客户姓名"
-            clearable
-            @keyup.enter="handleSearch"
-          />
+          <el-input v-model="queryParams.customerName" placeholder="请输入客户姓名" clearable @keyup.enter="handleSearch" />
         </el-form-item>
         <el-form-item label="客户电话">
-          <el-input
-            v-model="queryParams.customerPhone"
-            placeholder="请输入客户电话"
-            clearable
-            @keyup.enter="handleSearch"
-          />
+          <el-input v-model="queryParams.customerPhone" placeholder="请输入客户电话" clearable @keyup.enter="handleSearch" />
         </el-form-item>
         <el-form-item label="状态">
           <el-select v-model="queryParams.status" placeholder="请选择状态" clearable>
@@ -26,12 +16,10 @@
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon>
-            查询
+            <el-icon><Search /></el-icon>查询
           </el-button>
           <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon>
-            重置
+            <el-icon><Refresh /></el-icon>重置
           </el-button>
         </el-form-item>
       </el-form>
@@ -42,19 +30,12 @@
         <div class="card-header">
           <span>预约列表</span>
           <el-button type="primary" @click="handleAdd">
-            <el-icon><Plus /></el-icon>
-            新增预约
+            <el-icon><Plus /></el-icon>新增预约
           </el-button>
         </div>
       </template>
 
-      <el-table
-        v-loading="loading"
-        :data="reservationList"
-        border
-        stripe
-        style="width: 100%"
-      >
+      <el-table v-loading="loading" :data="reservationList" border stripe style="width: 100%">
         <el-table-column prop="id" label="ID" width="70" align="center" />
         <el-table-column prop="reservationNo" label="预约编号" width="180" align="center" />
         <el-table-column prop="roomNumber" label="房间号" width="100" align="center" />
@@ -80,20 +61,10 @@
         <el-table-column prop="createTime" label="创建时间" width="170" align="center" />
         <el-table-column label="操作" width="320" align="center" fixed="right">
           <template #default="scope">
-            <el-button
-              v-if="scope.row.status === '已预约'"
-              type="primary"
-              link
-              @click="handleEdit(scope.row)"
-            >
-              <el-icon><Edit /></el-icon>
-              编辑
+            <el-button v-if="scope.row.status === '已预约'" type="primary" link @click="handleEdit(scope.row)">
+              <el-icon><Edit /></el-icon>编辑
             </el-button>
-            <el-dropdown
-              v-if="scope.row.status === '已预约'"
-              trigger="click"
-              @command="(cmd) => handleCommand(cmd, scope.row)"
-            >
+            <el-dropdown v-if="scope.row.status === '已预约'" trigger="click" @command="(cmd) => handleCommand(cmd, scope.row)">
               <el-button type="warning" link>
                 更多操作
                 <el-icon class="el-icon--right"><ArrowDown /></el-icon>
@@ -101,37 +72,25 @@
               <template #dropdown>
                 <el-dropdown-menu>
                   <el-dropdown-item command="changeRoom">
-                    <el-icon><House /></el-icon>
-                    更换房间
+                    <el-icon><House /></el-icon>更换房间
                   </el-dropdown-item>
                   <el-dropdown-item command="exchangeRoom">
-                    <el-icon><ArrowLeftRight /></el-icon>
-                    房间交换
+                    <el-icon><ArrowLeftRight /></el-icon>房间交换
                   </el-dropdown-item>
                   <el-dropdown-item command="updateInfo">
-                    <el-icon><EditPen /></el-icon>
-                    修改信息
+                    <el-icon><EditPen /></el-icon>修改信息
                   </el-dropdown-item>
                   <el-dropdown-item command="cancel" divided>
-                    <el-icon><Close /></el-icon>
-                    取消预约
+                    <el-icon><Close /></el-icon>取消预约
                   </el-dropdown-item>
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
-            <el-button
-              v-if="scope.row.status !== '已预约'"
-              type="warning"
-              link
-              @click="handleCancel(scope.row)"
-              disabled
-            >
-              <el-icon><Close /></el-icon>
-              取消
+            <el-button v-if="scope.row.status !== '已预约'" type="warning" link @click="handleCancel(scope.row)" disabled>
+              <el-icon><Close /></el-icon>取消
             </el-button>
             <el-button type="primary" link @click="handleView(scope.row)">
-              <el-icon><View /></el-icon>
-              详情
+              <el-icon><View /></el-icon>详情
             </el-button>
           </template>
         </el-table-column>
@@ -149,31 +108,11 @@
       />
     </el-card>
 
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
-      width="600px"
-      :close-on-click-modal="false"
-    >
-      <el-form
-        ref="formRef"
-        :model="form"
-        :rules="rules"
-        label-width="100px"
-      >
+    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="600px" :close-on-click-modal="false">
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="选择房间" prop="roomId">
-          <el-select
-            v-model="form.roomId"
-            placeholder="请选择房间"
-            style="width: 100%"
-            @change="handleRoomChange"
-          >
-            <el-option
-              v-for="room in availableRooms"
-              :key="room.id"
-              :label="`${room.roomNumber} - ${room.roomType} - ¥${room.price}/天`"
-              :value="room.id"
-            />
+          <el-select v-model="form.roomId" placeholder="请选择房间" style="width: 100%" @change="handleRoomChange">
+            <el-option v-for="room in availableRooms" :key="room.id" :label="`${room.roomNumber} - ${room.roomType} - ¥${room.price}/天`" :value="room.id" />
           </el-select>
           <div v-if="form.roomId" class="room-info-tip">
             <el-text size="small" type="info">
@@ -188,128 +127,58 @@
           <el-input v-model="form.customerPhone" placeholder="请输入客户电话" maxlength="11" />
         </el-form-item>
         <el-form-item label="入住日期" prop="checkInDate">
-          <el-date-picker
-            v-model="form.checkInDate"
-            type="date"
-            placeholder="选择入住日期"
-            :disabled-date="disabledCheckInDate"
-            value-format="YYYY-MM-DD"
-            style="width: 100%"
-          />
+          <el-date-picker v-model="form.checkInDate" type="date" placeholder="选择入住日期" :disabled-date="disabledCheckInDate" value-format="YYYY-MM-DD" style="width: 100%" />
         </el-form-item>
         <el-form-item label="退房日期" prop="checkOutDate">
-          <el-date-picker
-            v-model="form.checkOutDate"
-            type="date"
-            placeholder="选择退房日期"
-            :disabled-date="disabledCheckOutDate"
-            value-format="YYYY-MM-DD"
-            style="width: 100%"
-          />
+          <el-date-picker v-model="form.checkOutDate" type="date" placeholder="选择退房日期" :disabled-date="disabledCheckOutDate" value-format="YYYY-MM-DD" style="width: 100%" />
         </el-form-item>
         <el-form-item label="押金" prop="deposit">
-          <el-input-number
-            v-model="form.deposit"
-            :min="0"
-            :precision="2"
-            :step="50"
-            placeholder="请输入押金"
-            style="width: 100%"
-          />
+          <el-input-number v-model="form.deposit" :min="0" :precision="2" :step="50" placeholder="请输入押金" style="width: 100%" />
           <div class="deposit-tip">
-            <el-text size="small" type="info">
-              建议收取房费的1-2倍作为押金
-            </el-text>
+            <el-text size="small" type="info">建议收取房费的1-2倍作为押金</el-text>
           </div>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input
-            v-model="form.remark"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入备注"
-          />
+          <el-input v-model="form.remark" type="textarea" :rows="3" placeholder="请输入备注" />
         </el-form-item>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="dialogVisible = false">取消</el-button>
-          <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
-            确定
-          </el-button>
+          <el-button type="primary" :loading="submitLoading" @click="handleSubmit">确定</el-button>
         </span>
       </template>
     </el-dialog>
 
-    <el-dialog
-      v-model="changeRoomVisible"
-      title="更换房间"
-      width="500px"
-      :close-on-click-modal="false"
-    >
-      <el-form
-        ref="changeRoomRef"
-        :model="changeRoomForm"
-        :rules="changeRoomRules"
-        label-width="100px"
-      >
+    <el-dialog v-model="changeRoomVisible" title="更换房间" width="500px" :close-on-click-modal="false">
+      <el-form ref="changeRoomRef" :model="changeRoomForm" :rules="changeRoomRules" label-width="100px">
         <el-form-item label="当前房间">
           <el-input :value="`${currentReservation.roomNumber} - ${currentReservation.roomType}`" disabled />
         </el-form-item>
         <el-form-item label="选择房间" prop="newRoomId">
-          <el-select
-            v-model="changeRoomForm.newRoomId"
-            placeholder="请选择新房间"
-            style="width: 100%"
-          >
-            <el-option
-              v-for="room in availableRooms"
-              :key="room.id"
-              :label="`${room.roomNumber} - ${room.roomType} - ¥${room.price}/天`"
-              :value="room.id"
-            />
+          <el-select v-model="changeRoomForm.newRoomId" placeholder="请选择新房间" style="width: 100%">
+            <el-option v-for="room in availableRooms" :key="room.id" :label="`${room.roomNumber} - ${room.roomType} - ¥${room.price}/天`" :value="room.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="新押金" prop="newDeposit">
-          <el-input-number
-            v-model="changeRoomForm.newDeposit"
-            :min="0"
-            :precision="2"
-            :step="50"
-            placeholder="请输入新押金"
-            style="width: 100%"
-          />
+          <el-input-number v-model="changeRoomForm.newDeposit" :min="0" :precision="2" :step="50" placeholder="请输入新押金" style="width: 100%" />
           <div class="deposit-tip">
-            <el-text size="small" type="info">
-              当前押金: ¥{{ currentReservation.deposit?.toFixed(2) }}
-            </el-text>
+            <el-text size="small" type="info">当前押金: ¥{{ currentReservation.deposit?.toFixed(2) }}</el-text>
           </div>
         </el-form-item>
         <el-form-item label="更换原因" prop="reason">
-          <el-input
-            v-model="changeRoomForm.reason"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入更换原因"
-          />
+          <el-input v-model="changeRoomForm.reason" type="textarea" :rows="3" placeholder="请输入更换原因" />
         </el-form-item>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="changeRoomVisible = false">取消</el-button>
-          <el-button type="primary" :loading="changeRoomLoading" @click="handleChangeRoom">
-            确定更换
-          </el-button>
+          <el-button type="primary" :loading="changeRoomLoading" @click="handleChangeRoom">确定更换</el-button>
         </span>
       </template>
     </el-dialog>
 
-    <el-dialog
-      v-model="exchangeRoomVisible"
-      title="房间交换"
-      width="550px"
-      :close-on-click-modal="false"
-    >
+    <el-dialog v-model="exchangeRoomVisible" title="房间交换" width="550px" :close-on-click-modal="false">
       <el-descriptions :column="2" border size="small" style="margin-bottom: 20px;">
         <el-descriptions-item label="当前预约">
           <el-tag type="primary">{{ currentReservation.roomNumber }}</el-tag>
@@ -319,63 +188,32 @@
           {{ currentReservation.checkInDate }} 至 {{ currentReservation.checkOutDate }}
         </el-descriptions-item>
       </el-descriptions>
-      <el-form
-        ref="exchangeRoomRef"
-        :model="exchangeRoomForm"
-        :rules="exchangeRoomRules"
-        label-width="120px"
-      >
+      <el-form ref="exchangeRoomRef" :model="exchangeRoomForm" :rules="exchangeRoomRules" label-width="120px">
         <el-form-item label="选择交换预约" prop="reservationIdB">
-          <el-select
-            v-model="exchangeRoomForm.reservationIdB"
-            placeholder="请选择要交换的预约"
-            style="width: 100%"
-          >
-            <el-option
-              v-for="item in exchangeableReservations"
-              :key="item.id"
-              :label="`${item.roomNumber} - ${item.customerName}(${item.customerPhone}) - ${item.checkInDate}~${item.checkOutDate}`"
-              :value="item.id"
-            />
+          <el-select v-model="exchangeRoomForm.reservationIdB" placeholder="请选择要交换的预约" style="width: 100%">
+            <el-option v-for="item in exchangeableReservations" :key="item.id" :label="`${item.roomNumber} - ${item.customerName}(${item.customerPhone}) - ${item.checkInDate}~${item.checkOutDate}`" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="交换原因" prop="reason">
-          <el-input
-            v-model="exchangeRoomForm.reason"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入交换原因"
-          />
+          <el-input v-model="exchangeRoomForm.reason" type="textarea" :rows="3" placeholder="请输入交换原因" />
         </el-form-item>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="exchangeRoomVisible = false">取消</el-button>
-          <el-button type="primary" :loading="exchangeRoomLoading" @click="handleExchangeRoom">
-            确定交换
-          </el-button>
+          <el-button type="primary" :loading="exchangeRoomLoading" @click="handleExchangeRoom">确定交换</el-button>
         </span>
       </template>
     </el-dialog>
 
-    <el-dialog
-      v-model="updateInfoVisible"
-      title="修改入住人员信息"
-      width="500px"
-      :close-on-click-modal="false"
-    >
+    <el-dialog v-model="updateInfoVisible" title="修改入住人员信息" width="500px" :close-on-click-modal="false">
       <el-descriptions :column="2" border size="small" style="margin-bottom: 20px;">
         <el-descriptions-item label="原姓名">{{ currentReservation.customerName }}</el-descriptions-item>
         <el-descriptions-item label="原电话">{{ currentReservation.customerPhone }}</el-descriptions-item>
         <el-descriptions-item label="原押金">¥{{ currentReservation.deposit?.toFixed(2) }}</el-descriptions-item>
         <el-descriptions-item label="房间">{{ currentReservation.roomNumber }}</el-descriptions-item>
       </el-descriptions>
-      <el-form
-        ref="updateInfoRef"
-        :model="updateInfoForm"
-        :rules="updateInfoRules"
-        label-width="100px"
-      >
+      <el-form ref="updateInfoRef" :model="updateInfoForm" :rules="updateInfoRules" label-width="100px">
         <el-form-item label="新姓名" prop="newCustomerName">
           <el-input v-model="updateInfoForm.newCustomerName" placeholder="不修改请留空" />
         </el-form-item>
@@ -383,31 +221,16 @@
           <el-input v-model="updateInfoForm.newCustomerPhone" placeholder="不修改请留空" maxlength="11" />
         </el-form-item>
         <el-form-item label="新押金" prop="newDeposit">
-          <el-input-number
-            v-model="updateInfoForm.newDeposit"
-            :min="0"
-            :precision="2"
-            :step="50"
-            placeholder="不修改请留空"
-            style="width: 100%"
-            :controls="false"
-          />
+          <el-input-number v-model="updateInfoForm.newDeposit" :min="0" :precision="2" :step="50" placeholder="不修改请留空" style="width: 100%" :controls="false" />
         </el-form-item>
         <el-form-item label="修改原因" prop="reason">
-          <el-input
-            v-model="updateInfoForm.reason"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入修改原因"
-          />
+          <el-input v-model="updateInfoForm.reason" type="textarea" :rows="3" placeholder="请输入修改原因" />
         </el-form-item>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="updateInfoVisible = false">取消</el-button>
-          <el-button type="primary" :loading="updateInfoLoading" @click="handleUpdateInfo">
-            确定修改
-          </el-button>
+          <el-button type="primary" :loading="updateInfoLoading" @click="handleUpdateInfo">确定修改</el-button>
         </span>
       </template>
     </el-dialog>
@@ -416,9 +239,7 @@
       <el-descriptions :column="2" border>
         <el-descriptions-item label="预约编号">{{ currentReservation.reservationNo }}</el-descriptions-item>
         <el-descriptions-item label="状态">
-          <el-tag :type="getStatusTagType(currentReservation.status)">
-            {{ currentReservation.status }}
-          </el-tag>
+          <el-tag :type="getStatusTagType(currentReservation.status)">{{ currentReservation.status }}</el-tag>
         </el-descriptions-item>
         <el-descriptions-item label="房间号">{{ currentReservation.roomNumber }}</el-descriptions-item>
         <el-descriptions-item label="房间类型">{{ currentReservation.roomType }}</el-descriptions-item>
@@ -427,14 +248,10 @@
         <el-descriptions-item label="入住日期">{{ currentReservation.checkInDate }}</el-descriptions-item>
         <el-descriptions-item label="退房日期">{{ currentReservation.checkOutDate }}</el-descriptions-item>
         <el-descriptions-item label="押金">
-          <span style="color: #f56c6c; font-weight: 500;">
-            ¥{{ currentReservation.deposit?.toFixed(2) }}
-          </span>
+          <span style="color: #f56c6c; font-weight: 500;">¥{{ currentReservation.deposit?.toFixed(2) }}</span>
         </el-descriptions-item>
         <el-descriptions-item label="创建时间">{{ currentReservation.createTime }}</el-descriptions-item>
-        <el-descriptions-item label="备注" :span="2">
-          {{ currentReservation.remark || '暂无备注' }}
-        </el-descriptions-item>
+        <el-descriptions-item label="备注" :span="2">{{ currentReservation.remark || '暂无备注' }}</el-descriptions-item>
       </el-descriptions>
     </el-dialog>
   </div>
@@ -547,22 +364,14 @@ const updateInfoForm = reactive({
 })
 
 const rules = {
-  roomId: [
-    { required: true, message: '请选择房间', trigger: 'change' }
-  ],
-  customerName: [
-    { required: true, message: '请输入客户姓名', trigger: 'blur' }
-  ],
+  roomId: [{ required: true, message: '请选择房间', trigger: 'change' }],
+  customerName: [{ required: true, message: '请输入客户姓名', trigger: 'blur' }],
   customerPhone: [
     { required: true, message: '请输入客户电话', trigger: 'blur' },
     { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }
   ],
-  checkInDate: [
-    { required: true, message: '请选择入住日期', trigger: 'change' }
-  ],
-  checkOutDate: [
-    { required: true, message: '请选择退房日期', trigger: 'change' }
-  ],
+  checkInDate: [{ required: true, message: '请选择入住日期', trigger: 'change' }],
+  checkOutDate: [{ required: true, message: '请选择退房日期', trigger: 'change' }],
   deposit: [
     { required: true, message: '请输入押金', trigger: 'blur' },
     { type: 'number', min: 0, message: '押金必须大于等于0', trigger: 'blur' }
@@ -570,27 +379,17 @@ const rules = {
 }
 
 const changeRoomRules = {
-  newRoomId: [
-    { required: true, message: '请选择新房间', trigger: 'change' }
-  ],
-  reason: [
-    { required: true, message: '请输入更换原因', trigger: 'blur' }
-  ]
+  newRoomId: [{ required: true, message: '请选择新房间', trigger: 'change' }],
+  reason: [{ required: true, message: '请输入更换原因', trigger: 'blur' }]
 }
 
 const exchangeRoomRules = {
-  reservationIdB: [
-    { required: true, message: '请选择要交换的预约', trigger: 'change' }
-  ],
-  reason: [
-    { required: true, message: '请输入交换原因', trigger: 'blur' }
-  ]
+  reservationIdB: [{ required: true, message: '请选择要交换的预约', trigger: 'change' }],
+  reason: [{ required: true, message: '请输入交换原因', trigger: 'blur' }]
 }
 
 const updateInfoRules = {
-  reason: [
-    { required: true, message: '请输入修改原因', trigger: 'blur' }
-  ]
+  reason: [{ required: true, message: '请输入修改原因', trigger: 'blur' }]
 }
 
 const dialogTitle = computed(() => isEdit.value ? '编辑预约' : '新增预约')
