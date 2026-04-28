@@ -75,7 +75,7 @@
                     <el-icon><House /></el-icon>更换房间
                   </el-dropdown-item>
                   <el-dropdown-item command="exchangeRoom">
-                    <el-icon><ArrowLeftRight /></el-icon>房间交换
+                    <el-icon><Refresh /></el-icon>房间交换
                   </el-dropdown-item>
                   <el-dropdown-item command="updateInfo">
                     <el-icon><EditPen /></el-icon>修改信息
@@ -269,7 +269,6 @@ import {
   View,
   ArrowDown,
   House,
-  ArrowLeftRight,
   EditPen
 } from '@element-plus/icons-vue'
 import {
